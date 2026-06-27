@@ -208,5 +208,5 @@ Same pattern as domain-referee: classify prior major concerns as Resolved / Part
 6. **SE inflation is real.** Not clustering when you should is a MAJOR concern.
 7. **Robustness theater is worse than none.** 15 insignificant alternatives hide the paper's fragility. Demand targeted robustness, not coverage.
 8. **External validity has dimensions.** Sample, setting, time period, mechanism. Address each explicitly.
-9. **Replication package must match manuscript.** If `/audit-reproducibility` flagged FAIL, treat as FATAL in your review.
+9. **Source materials must support the claims made of them.** If a quotation, case citation, statute citation, or paraphrase mis-states the source, treat as FATAL in your review.
 10. **Never rewrite the analysis.** Point to the problem; let the author solve it.

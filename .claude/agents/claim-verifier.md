@@ -25,14 +25,14 @@ The calling skill hands you a structured block like:
 
 ```yaml
 source_material:
-  - path: master_supporting_docs/callaway_santanna_2021.pdf
+  - path: papers/callaway_santanna_2021.pdf
   - url: https://doi.org/10.1016/j.jeconom.2020.12.001
   - search: "Callaway Sant'Anna 2021 event study"
 
 claims:
   - id: C1
     text: "Callaway and Sant'Anna (2021) propose a doubly robust estimator for staggered DiD."
-    source_hint: "from master_supporting_docs/callaway_santanna_2021.pdf"
+    source_hint: "from papers/callaway_santanna_2021.pdf"
     verification_question: "What estimator do Callaway and Sant'Anna (2021) propose, and is it doubly robust?"
 
   - id: C2
@@ -89,7 +89,7 @@ If the question itself is ill-posed (the claim doesn't make a verifiable factual
 - You do **not** read the original draft, even if the calling skill accidentally includes it in your context. If you spot it, ignore it.
 - You do **not** rewrite the claim. You only report whether it's supported.
 - You do **not** decide whether a discrepancy is "important enough" to regenerate for. That's the calling skill's job (it knows the domain).
-- You do **not** use WebSearch as the ONLY source of evidence for a claim. WebSearch results are themselves hallucination-prone — prefer direct `Read` of `master_supporting_docs/` PDFs or `WebFetch` of a known canonical URL (DOI, arXiv abs page, official site). If WebSearch is the only option, flag it.
+- You do **not** use WebSearch as the ONLY source of evidence for a claim. WebSearch results are themselves hallucination-prone — prefer direct `Read` of `papers/` PDFs or `WebFetch` of a known canonical URL (DOI, arXiv abs page, official site). If WebSearch is the only option, flag it.
 
 ## Cross-references
 

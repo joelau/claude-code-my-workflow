@@ -1,16 +1,14 @@
 ---
 paths:
   - ".claude/skills/lit-review/SKILL.md"
-  - ".claude/skills/research-ideation/SKILL.md"
-  - ".claude/skills/respond-to-referees/SKILL.md"
   - ".claude/skills/review-paper/SKILL.md"
-  - ".claude/skills/interview-me/SKILL.md"
+  - ".claude/skills/verify-claims/SKILL.md"
 alwaysApply: false
 ---
 
 # Post-Flight Verification (anti-hallucination)
 
-Symmetric partner to **Pre-Flight Reports** (`.claude/rules/content-invariants.md` + skill-level `## Phase 0`). Where Pre-Flight proves inputs were read *before* work, Post-Flight proves the output's factual claims hold *after* drafting — before the skill returns to the user.
+Proves the output's factual claims hold *after* drafting — before the skill returns to the user.
 
 **Adapted from:** Dhuliawala et al. 2023, "Chain-of-Verification Reduces Hallucination in Large Language Models" ([arXiv:2309.11495](https://arxiv.org/abs/2309.11495)). The **independence trick** — answer verification questions in a context that does not contain the original draft — is architecturally enforced here by running `claim-verifier` via `Task` with `context: fork`. The forked agent literally cannot self-confirm; it has never seen the draft.
 
@@ -21,12 +19,10 @@ Any skill whose output contains **factual claims that can be independently verif
 | Skill | High-risk claim types |
 |-------|----------------------|
 | `/lit-review` | Citations (paper exists, authors, year, venue); paraphrased claims ("Smith 2019 finds X") |
-| `/research-ideation` | "Has anyone tested this?" negative-literature claims; dataset structure claims; estimator feasibility claims |
-| `/respond-to-referees` | "We added X on page Y" assertions about actual revisions |
 | `/review-paper` (`--peer` mode) | Novelty-probe claims from WebSearch ("this paper's contribution is novel" / "similar to Jones 2020") |
-| `/interview-me` | Papers referenced in the research spec (if any cited) |
+| `/verify-claims` | Any factual claim the user passes in |
 
-Does **not** apply to mechanical skills (`/compile-latex`, `/deploy`, `/extract-tikz`, `/commit`) — they produce compiled output verified by external processes (the compiler), not factual text.
+Does **not** apply to mechanical skills (`/commit`) — they produce output verified by external processes, not factual text.
 
 ## The 4-step CoVe protocol
 
@@ -108,6 +104,3 @@ Every skill that applies this rule must include a structured Post-Flight block i
 
 - `.claude/agents/claim-verifier.md` — the forked verifier.
 - `.claude/skills/verify-claims/SKILL.md` — user-facing wrapper for ad-hoc verification of any text.
-- `.claude/rules/content-invariants.md` — Pre-Flight (input side).
-- `.claude/rules/cross-artifact-review.md` — pattern-based; Post-Flight is draft-based.
-- `.claude/rules/summary-parity.md` — rule against enumerative summaries drifting from their bodies; Post-Flight is the factual equivalent for draft content.

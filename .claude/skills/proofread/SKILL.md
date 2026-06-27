@@ -1,19 +1,19 @@
 ---
 name: proofread
-description: Read-only proofreading pass over lecture `.tex` or `.qmd` files. Checks grammar, typos, overflow, terminology consistency, and academic writing quality; produces a report without editing. Use when user says "proofread", "check for typos", "look for grammar issues", "copy-edit this", "any writing errors?", or before a lecture release.
-argument-hint: "[filename or 'all']"
+description: Read-only proofreading pass over a paper under review (`.md`, `.tex`, `.docx`, `.pdf`). Checks grammar, typos, terminology consistency, and academic writing quality; produces a report without editing. Use when user says "proofread", "check for typos", "look for grammar issues", "copy-edit this", "any writing errors?".
+argument-hint: "[paper-path or 'all']"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Task"]
 ---
 
-# Proofread Lecture Files
+# Proofread Paper
 
-Run the mandatory proofreading protocol on lecture files. This produces a report of all issues found WITHOUT editing any source files.
+Run the proofreading protocol on a paper under review. Produces a report of issues found WITHOUT editing any source files.
 
 ## Steps
 
 1. **Identify files to review:**
    - If `$ARGUMENTS` is a specific filename: review that file only
-   - If `$ARGUMENTS` is "all": review all lecture files in `Slides/` and `Quarto/`
+   - If `$ARGUMENTS` is "all": review all files in `Manuscript/`, `Slides/`, and `Quarto/`
 
 2. **For each file, launch the proofreader agent** that checks for:
 
@@ -29,9 +29,7 @@ Run the mandatory proofreading protocol on lecture files. This produces a report
    - Proposed fix (what it should be)
    - Category and severity
 
-4. **Save each report** to `quality_reports/`:
-   - For `.tex` files: `quality_reports/FILENAME_report.md`
-   - For `.qmd` files: `quality_reports/FILENAME_qmd_report.md`
+4. **Save each report** to `quality_reports/proofread_FILENAME.md`.
 
 5. **IMPORTANT: Do NOT edit any source files.**
    Only produce the report. Fixes are applied separately after user review.
