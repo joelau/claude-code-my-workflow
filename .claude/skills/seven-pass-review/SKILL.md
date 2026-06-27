@@ -16,7 +16,7 @@ Runs seven independent reviewers, each focused on a single lens, then synthesize
 
 ## Inputs
 
-- `$0` — manuscript path (`.tex`, `.qmd`, `.md`, or `.pdf`). Required.
+- `$0` — manuscript path (`.md`, `.tex`, `.docx`, or `.pdf`). Required.
 
 ## The Seven Lenses
 
@@ -26,7 +26,7 @@ Each lens runs as a **forked subagent** (context: fork) so the main conversation
 |---|---|---|---|
 | 1 | Abstract audit | Does the abstract state the question, method, result, and contribution? Does it match the paper? | general-purpose |
 | 2 | Intro structure | Does the intro follow Cochrane / Varian framework? Literature placement? Contribution clarity? | general-purpose |
-| 3 | Methods / identification | Are assumptions stated? Is identification credible? Are alternatives addressed? | domain-reviewer |
+| 3 | Method / interpretive frame | Is the methodology stated and defended? Are interpretive choices justified? Are alternative readings addressed? | domain-referee |
 | 4 | Results + tables | Do tables read standalone? Is magnitude + significance discussed? Units consistent? | general-purpose |
 | 5 | Robustness | Are obvious threats pre-empted? Is the robustness section convincing or theatrical? | general-purpose |
 | 6 | Prose quality | Sentence-level clarity, hedging, passive voice, paragraph cohesion | proofreader |
@@ -55,9 +55,9 @@ Lens prompt rubrics are embedded inline below — one summary paragraph per lens
 
 - **Lens 1 (Abstract):** Does the first sentence state the question? Does it name the method? Quantify the headline result? State one-sentence contribution? Cross-check: do these four things match the body?
 - **Lens 2 (Intro):** Does the intro open with the question? Hook → context → contribution → roadmap? Lit review placed correctly (after the hook, not before)? Contribution-counted (1, 2, 3…)? Preview of findings with magnitudes?
-- **Lens 3 (Methods):** Is every assumption stated? Are they strong or weak? Is identification one-liner clear? Are known violations (selection, measurement, reverse causality, SUTVA) addressed? Are instruments / RDD / DiD assumptions explicit and defensible?
-- **Lens 4 (Results):** Does each table read standalone (caption, units, SEs clarified)? Is magnitude interpreted (not just significance)? Are units consistent across tables? Are figures legible at 8pt?
-- **Lens 5 (Robustness):** Does the paper ANTICIPATE a sharp referee's objections? Are robustness checks motivated, or just listed? Power/placebo tests present? Heterogeneity explored where promised?
+- **Lens 3 (Method):** Is the methodology (doctrinal, comparative, historical, theoretical, interpretive) stated and appropriate? Are interpretive choices defended rather than assumed? Are alternative readings of the same materials acknowledged? For comparative work: is the tertium comparationis defensible?
+- **Lens 4 (Results / textual evidence):** Are quotations and citations accurate and pinpoint? Does the evidence actually support the claim made of it? Are competing readings of the same source considered?
+- **Lens 5 (Robustness):** Does the paper ANTICIPATE a sharp referee's objections? Are obvious counter-arguments engaged with, or strawmanned? Are limits of the argument acknowledged?
 - **Lens 6 (Prose):** Sentences under 30 words? Active voice dominant? Hedging proportionate (neither overclaiming nor endless "may suggest")? Paragraph topic sentences?
 - **Lens 7 (Citations):** Invoke `/validate-bib --semantic`. For top-10 cited works, does the in-text claim match the cited paper's actual finding direction? Are contemporary / competing works cited?
 
@@ -139,8 +139,6 @@ For cheaper alternatives:
 
 - `.claude/skills/review-paper/SKILL.md` — the single-pass and `--adversarial` modes (cheaper, faster).
 - `.claude/skills/validate-bib/SKILL.md` — invoked by Lens 7.
-- `.claude/skills/audit-reproducibility/SKILL.md` — complementary; numeric-claims side of the audit.
-- Workflow guide, Pattern 15 — the narrative explanation of why seven lenses.
 
 ## Exit behavior
 

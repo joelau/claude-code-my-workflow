@@ -9,7 +9,7 @@ allowed-tools: ["Read", "Grep", "Glob", "Task", "Write"]
 
 Fact-check a draft using the **Post-Flight Verification protocol** ([`.claude/rules/post-flight-verification.md`](../../rules/post-flight-verification.md)).
 
-**Input:** `$ARGUMENTS` — path to a file containing the draft (markdown, .qmd, .tex, .md) or a shorthand pointer. Optional flags:
+**Input:** `$ARGUMENTS` — path to a file containing the draft (`.md`, `.tex`, `.docx`, `.pdf`) or a shorthand pointer. Optional flags:
 
 - `--source <path-or-url>` — one or more source-material pointers (repeat for multiple). If omitted, the skill infers from context (e.g., papers referenced, cited arXiv URLs).
 - `--no-fail-closed` — downgrade FAIL outcomes to warnings without regeneration. Use sparingly.
@@ -17,7 +17,7 @@ Fact-check a draft using the **Post-Flight Verification protocol** ([`.claude/ru
 ## When to pick this skill
 
 - **`/verify-claims`** (this skill) — ad-hoc fact-checking on any draft or text block the user hands you. One-shot, user-invoked.
-- **Other skills that auto-run Post-Flight internally** (`/lit-review`, `/research-ideation`, `/respond-to-referees`, `/review-paper --peer`) — no need to call this separately; they already run it.
+- **Other skills that auto-run Post-Flight internally** (`/lit-review`, `/review-paper --peer`) — no need to call this separately; they already run it.
 - **`/proofread`** — grammar, typos, overflow. Different lens.
 - **`/review-paper`** (default mode) — full manuscript review, not just claim verification.
 
@@ -83,7 +83,7 @@ Respect `--no-fail-closed`: on FAIL, produce the warning but do not regenerate.
 ## Example
 
 ```
-/verify-claims quality_reports/lit-review_staggered-did.md --source master_supporting_docs/callaway_santanna_2021.pdf --source master_supporting_docs/dechaisemartin_dhaultfoeuille_2020.pdf
+/verify-claims quality_reports/paper_review_smith2024.md --source papers/smith2024.pdf
 ```
 
 Expected output (abridged):
@@ -123,4 +123,4 @@ Expected output (abridged):
 
 - [`.claude/agents/claim-verifier.md`](../../agents/claim-verifier.md) — the forked verifier.
 - [`.claude/rules/post-flight-verification.md`](../../rules/post-flight-verification.md) — the protocol.
-- MEMORY.md `[LEARN:pattern]` on Chain-of-Verification vs critic-fixer vs cross-artifact review.
+- MEMORY.md `[LEARN:pattern]` on Chain-of-Verification vs critic-fixer.

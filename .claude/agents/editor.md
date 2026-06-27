@@ -54,7 +54,7 @@ Reject at desk if ANY of:
 - **Fatal design flaw visible in the abstract.** Identification is obviously unidentified (e.g., "we regress Y on X with controls"), sample is obviously unrepresentative, unit of analysis doesn't match the claim.
 - **Below the bar.** Would clear a field journal but not this one. Suggest where to send it instead.
 - **Already done.** Novelty check found a published paper covering essentially the same ground.
-- **Cross-artifact reproducibility FAIL.** If `/audit-reproducibility` has already run (Phase 0 of the pipeline) and reported FAIL on load-bearing numbers, treat this as a fatal signal — either a data bug or a manuscript error. Desk-reject with specific citation.
+- **Misrepresentation of sources.** If the paper mis-states what a case, statute, or cited author actually says — and the error is load-bearing — treat as desk-reject-worthy.
 
 ### Desk-review output
 

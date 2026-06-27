@@ -1,18 +1,23 @@
 ---
 name: validate-bib
-description: Validate bibliography entries against citations in all lecture files. Structural checks (missing/unused entries, malformed fields) by default; `--semantic` adds citation-drift detection, DOI verification, and style-consistency checks.
-argument-hint: "[--semantic] [--skip-doi] [--cite-claim]"
+description: Validate a paper's bibliography entries against its citations. Structural checks (missing/unused entries, malformed fields) by default; `--semantic` adds citation-drift detection, DOI verification, and style-consistency checks. Pass the paper path (or it scans `papers/`).
+argument-hint: "[paper-path-or-bib] [--semantic] [--skip-doi] [--cite-claim]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Bash", "WebFetch"]
 ---
 
 # Validate Bibliography
 
-Cross-reference citations in lecture files against bibliography entries. Two modes:
+Cross-reference citations in a paper against its bibliography entries. Two modes:
 
 - **Default (structural):** missing entries, unused entries, malformed fields, typo candidates.
 - **`--semantic`:** adds citation-drift detection (duplicate entries for the same paper), DOI verification via crossref, and citation-style consistency within each file.
 
-Report saved to `quality_reports/bib_audit_[structural|semantic].md`.
+Report saved to `quality_reports/bib_audit_[paper]_[structural|semantic].md`.
+
+## Inputs
+
+- `$ARGUMENTS` — path to the paper under review (`.tex`, `.md`, `.docx`, `.pdf`) OR direct path to a `.bib` file. If omitted, scan everything under `papers/`.
+- The `.bib` file is located by (in order): explicit `.bib` argument, sibling `.bib` next to the paper, any `.bib` in `papers/`.
 
 ## Mode 1: Structural (default)
 
@@ -22,7 +27,7 @@ Report saved to `quality_reports/bib_audit_[structural|semantic].md`.
 
 2. **Scan lecture files for citation keys:**
    - `.tex`: `\cite{`, `\citet{`, `\citep{`, `\citeauthor{`, `\citeyear{`, `\textcite{`, `\parencite{`
-   - `.qmd` / `.md`: `@key`, `[@key]`, `[@key1; @key2]`
+   - `.md`: `@key`, `[@key]`, `[@key1; @key2]`
    - Extract all unique citation keys used.
 
 3. **Cross-reference:**
@@ -42,16 +47,15 @@ Report saved to `quality_reports/bib_audit_[structural|semantic].md`.
 ### Files scanned
 
 ```
-Manuscript/*.tex
-Slides/*.tex
-Quarto/*.qmd
-guide/*.qmd
-master_supporting_docs/**/*.tex
+papers/**/*.tex
+papers/**/*.md
 ```
+
+(For `.docx` and `.pdf` paper sources, extract text first — `pandoc` for `.docx`, `pdftotext -layout` for `.pdf` — then scan the extracted file.)
 
 ### Bibliography location
 
-`Bibliography_base.bib` at repo root by default; override via CLAUDE.md.
+Located in this order: explicit `.bib` argument → sibling `.bib` next to the paper → any `.bib` in `papers/`. If none found, halt with an error message.
 
 ## Mode 2: Semantic (`--semantic`)
 
@@ -109,7 +113,7 @@ Gated behind `--cite-claim`. For the top-10 most-cited works per file, WebFetch 
 # Bibliography Semantic Audit
 
 **Date:** YYYY-MM-DD
-**Bibliography:** Bibliography_base.bib (N entries)
+**Bibliography:** [path to .bib resolved from arguments] (N entries)
 **Files scanned:** [list]
 
 ## Summary
@@ -147,8 +151,8 @@ Gated behind `--cite-claim`. For the top-10 most-cited works per file, WebFetch 
 
 ## Cross-references
 
-- `.claude/skills/review-paper/SKILL.md` — pair for full pre-submission.
-- `.claude/skills/audit-reproducibility/SKILL.md` — numeric-claims counterpart.
+- `.claude/skills/review-paper/SKILL.md` — pair for full pre-submission review.
+- `.claude/skills/verify-claims/SKILL.md` — Chain-of-Verification for factual claims (different scope: text claims, not citation keys).
 
 ## What this skill does NOT do
 

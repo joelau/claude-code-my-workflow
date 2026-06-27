@@ -12,15 +12,14 @@ Copy this block into `.claude/references/journal-profiles.md` (under the appropr
 **Bar.** [1-2 sentences: what it takes to clear the desk. Mention acceptance rate if known.]
 
 **Domain-referee adjustments.**
-- Contribution 30 → [new] ([reason])
-- Lit positioning 25 → [new] ([reason])
-- Substance 20 → [new] ([reason])
-- External validity 15 → [new] ([reason])
-- Fit 10 → [new] ([reason])
+- Thesis & Argument 30 → [new] ([reason])
+- Literature & Contribution 25 → [new] ([reason])
+- Sources / Authority 20 → [new] ([reason])
+- Method & Interpretive Frame 15 → [new] ([reason])
+- Suitability 10 → [new] ([reason])
 
 **Methods-referee adjustments.**
-- [Dimension] [default] → [new] ([reason, e.g., "identification bar is higher at this journal"])
-- [Paper-type-specific: e.g., "If paper type is `structural`: Parameter ID 30 → 35"]
+- [Paper-type-specific: e.g., "For `doctrinal` papers: pinpoint citation expected to paragraph level; weak engagement with recent appellate authority is FATAL"]
 
 **Typical concerns.** (3-5 direct-quote questions this journal's referees ask)
 - "[Quote]"
@@ -42,33 +41,30 @@ Copy this block into `.claude/references/journal-profiles.md` (under the appropr
 
 ## Disposition reference
 
-The 6 dispositions used across the `--peer` pipeline:
+The 6 dispositions used across the `--peer` pipeline (with law/humanities reinterpretation):
 
-| Disposition | Prior |
+| Disposition | Prior (law/humanities reading) |
 |---|---|
-| STRUCTURAL | "Where's the mechanism? Where's the model?" |
-| CREDIBILITY | "Show me pre-trends. What's the experiment?" |
-| MEASUREMENT | "How is this measured? What about attrition / construct validity?" |
-| POLICY | "Does this apply outside your sample? So what?" |
-| THEORY | "What does the theory predict?" |
-| SKEPTIC | "What would make this go away?" |
+| STRUCTURAL | "Is the doctrinal/argumentative structure sound? Where is the ratio? How do the rules hang together?" |
+| CREDIBILITY | "Does the cited authority actually say what it's cited for? Pinpoint citations correct?" |
+| MEASUREMENT | "Are the historical / comparative / empirical claims factually accurate?" |
+| POLICY | "What follows for law reform, practice, or institutional design?" |
+| THEORY | "What's the jurisprudential / conceptual contribution? Is the theoretical framework engaged with seriously?" |
+| SKEPTIC | "What would make this argument go away? What's the strongest objection the author hasn't answered?" |
 
-These dispositions are deliberately field-general. For a non-econ field, they should still apply — adjust the weights, not the labels.
+Adjust the weights per journal, not the labels.
 
-## Field-specific paper types
+## Paper-type categories
 
-The `methods-referee` agent branches on paper type. The default types (econ-centric) are:
+Useful categories when adapting `methods-referee.md` for law / humanities work:
 
-- `reduced-form` — DiD, IV, RD, event study, etc.
-- `structural` — structural estimation, DSGE, GE calibration, etc.
-- `theory+empirics` — theoretical model with empirical test of its predictions.
-- `descriptive` — measurement, data construction, pattern documentation.
-
-For non-econ fields, add your own types to `.claude/agents/methods-referee.md` by duplicating the rubric block and editing the dimension weights. Examples:
-
-- **Biology:** `observational / experimental / computational / review`.
-- **Political science:** `case-study / comparative / formal-model / survey`.
-- **Psychology:** `experimental / correlational / meta-analysis / pre-registered-replication`.
+- `doctrinal` — analysis of cases, statutes, doctrine
+- `theoretical` / `jurisprudential` — conceptual / analytical / normative argument
+- `comparative` — comparison across legal systems or traditions
+- `socio-legal` — empirical study of law in action (qualitative or quantitative)
+- `historical` — legal or intellectual history
+- `critical` — critical legal theory, feminist legal theory, postcolonial theory, etc.
+- `interpretive` — close reading of primary humanities sources
 
 ## Cross-references
 

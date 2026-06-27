@@ -1,7 +1,7 @@
 ---
 name: review-paper
-description: Comprehensive manuscript review with three modes: single-pass (default), --adversarial critic-fixer loop, and --peer [journal] simulated peer-review pipeline (editor + 2 dispositioned referees + editorial decision, calibrated to a target journal). R&R continuation via --peer --r2/--r3; hostile-editor stress test via --peer --stress. Auto-invokes /review-r + /audit-reproducibility on referenced scripts unless --no-cross-artifact.
-argument-hint: "[paper path] [--adversarial | --peer <journal> [--r2 | --r3 | --stress] [--no-novelty-check]] [--no-cross-artifact]"
+description: Comprehensive manuscript review for law and humanities papers. Three modes: single-pass (default), --adversarial critic-fixer loop, and --peer [journal] simulated peer-review pipeline (editor + 2 dispositioned referees + editorial decision, calibrated to a target journal). R&R continuation via --peer --r2/--r3; hostile-editor stress test via --peer --stress.
+argument-hint: "[paper path] [--adversarial | --peer <journal> [--r2 | --r3 | --stress] [--no-novelty-check]]"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Edit", "Bash", "Task"]
 ---
 
@@ -12,20 +12,17 @@ Produce a thorough, constructive review of an academic manuscript — the kind o
 > **Which review skill do I want?**
 >
 > - **`/review-paper`** (this skill) — single comprehensive report, optional `--adversarial` critic-fixer loop, or `--peer <journal>` simulated peer-review pipeline. Best for **most drafts**.
-> - **`/seven-pass-review`** — seven independent lenses in parallel (abstract, intro, methods, results, robustness, prose, citations) then synthesized. Heavier (7× token cost). Best for **submission-ready drafts** or **R&R stage** where you need maximum coverage.
-> - **`/respond-to-referees`** — if you already have referee comments and need a response document, not another review.
-> - **`/slide-excellence`** — for lecture slides, not papers.
+> - **`/seven-pass-review`** — seven independent lenses in parallel then synthesized. Heavier (7× token cost). Best for **submission-ready drafts** or **R&R stage**.
+> - **`/proofread`** — grammar/typo/prose pass only, no substantive review.
+> - **`/verify-claims`** — fact-check specific citations or numerical claims via Chain-of-Verification.
 
-**Input:** `$ARGUMENTS` — path to a paper (`.tex`, `.pdf`, or `.qmd`), or a filename in `master_supporting_docs/`. Optional flags:
+**Input:** `$ARGUMENTS` — path to a paper (`.pdf`, `.md`, `.docx`, or `.tex`), or a filename in `papers/`. Optional flags:
 
 - `--adversarial` — critic-fixer loop (max 5 rounds).
 - `--peer <JOURNAL>` — simulated peer review pipeline calibrated to `<JOURNAL>` (see `.claude/references/journal-profiles.md` for available short names).
 - `--r2` / `--r3` — R&R continuation mode (requires `--peer`). Reloads prior round, classifies concerns Resolved / Partial / Not addressed.
 - `--stress` — hostile-editor stress test (requires `--peer`). Forces SKEPTIC dispositions, doubles critical peeves.
 - `--no-novelty-check` — skip editor's WebSearch novelty probe (default is ON).
-- `--no-cross-artifact` — skip auto-invocation of `/review-r` + `/audit-reproducibility` on referenced scripts.
-
-> **Already received referee comments?** Use [`/respond-to-referees`](../respond-to-referees/SKILL.md) instead. That skill cross-references each referee concern against the revised manuscript and drafts a complete response document.
 
 ---
 
@@ -37,7 +34,7 @@ One comprehensive review report. Fast, low token cost, suitable for early drafts
 
 ### Adversarial mode (`--adversarial`)
 
-Iterative critic-fixer loop modeled on [`/qa-quarto`](../qa-quarto/SKILL.md). The critic identifies issues, the fixer proposes and applies edits (with user approval), and the critic re-audits. Loops until APPROVED or max 5 rounds.
+Iterative critic-fixer loop. The critic identifies issues, the fixer proposes and applies edits (with user approval), and the critic re-audits. Loops until APPROVED or max 5 rounds.
 
 Use when: preparing a pre-submission draft, responding to a journal-desk rejection with substantive revisions, or after your own major rewrite. Costs more tokens but produces a manuscript the critic has signed off on.
 
@@ -64,9 +61,9 @@ This mode is materially different from `--adversarial`: adversarial runs the sam
 
 ## Steps (both modes)
 
-1. **Locate and read the manuscript.** First strip flags (`--adversarial`, `--no-cross-artifact`) from `$ARGUMENTS` to get the bare manuscript path. Check:
+1. **Locate and read the manuscript.** First strip flags (`--adversarial`, `--peer`, etc.) from `$ARGUMENTS` to get the bare manuscript path. Check:
    - Direct path (bare path from step 1)
-   - `master_supporting_docs/supporting_papers/$ARGUMENTS`
+   - `papers/$ARGUMENTS`
    - Glob for partial matches
 
 2. **Read the full paper** end-to-end. For long PDFs, read in chunks (5 pages at a time).
@@ -79,57 +76,50 @@ This mode is materially different from `--adversarial`: adversarial runs the sam
 
 6. **Save to** `quality_reports/paper_review_[sanitized_name]_round[N].md` (N=1 in default mode; N increments in adversarial mode).
 
-6b. **Cross-artifact integration.** Unless `$ARGUMENTS` contains `--no-cross-artifact`, and if the manuscript references analysis scripts (detected via `\input{scripts/...}`, `%% source:` comments, or matching `scripts/R/_outputs/` filenames), auto-invoke:
-   - `/review-r` on each referenced script (forked subagent, results to `quality_reports/cross_artifact_[paper]/review_r_*.md`)
-   - `/audit-reproducibility` on the manuscript + outputs dir (results to `quality_reports/cross_artifact_[paper]/reproducibility.md`)
-
-   Merge critical cross-artifact findings (code bug invalidates paper claim, reproducibility FAIL) into a new "Cross-Artifact Findings" section at the top of the paper review report. See [`.claude/rules/cross-artifact-review.md`](../../rules/cross-artifact-review.md) for the full protocol.
-
 7. **If `--adversarial` is in `$ARGUMENTS`:** invoke the critic-fixer loop defined in the next section. Otherwise stop here.
 
 ---
 
-## Review Dimensions
+## Review Dimensions (law & humanities)
 
-### 1. Argument Structure
-- Is the research question clearly stated?
-- Does the introduction motivate the question effectively?
-- Is the logical flow sound (question → method → results → conclusion)?
-- Are the conclusions supported by the evidence?
-- Are limitations acknowledged?
+### 1. Thesis & Argument Structure
+- Is the central claim (thesis) clearly stated and located early?
+- Is the argument's structure visible to the reader (signposting, transitions, conclusion that echoes the thesis)?
+- Does each section advance the argument rather than digress?
+- Are the conclusions actually supported by the reasoning?
+- Are counter-arguments engaged with seriously, not strawmanned?
 
-### 2. Identification Strategy
-- Is the causal claim credible?
-- What are the key identifying assumptions? Are they stated explicitly?
-- Are there threats to identification (omitted variables, reverse causality, measurement error)?
-- Are robustness checks adequate?
-- Is the estimator appropriate for the research design?
+### 2. Use of Sources / Authority
+- For law: are statutes, cases, and doctrinal materials cited accurately and at the right level of generality?
+- For humanities: are primary sources read closely and quoted faithfully?
+- Are secondary sources representative of the current state of the debate?
+- Are translations / editions / dates of cases handled consistently?
+- Pinpoint citations (page, paragraph, section) used where required?
 
-### 3. Econometric Specification
-- Correct standard errors (clustered? robust? bootstrap?)?
-- Appropriate functional form?
-- Sample selection issues?
-- Multiple testing concerns?
-- Are point estimates economically meaningful (not just statistically significant)?
+### 3. Method & Interpretive Frame
+- Is the methodology (doctrinal, comparative, historical, theoretical, empirical-qualitative, etc.) stated and appropriate?
+- Are interpretive choices defended rather than assumed?
+- Are alternative readings of the same materials acknowledged?
+- For comparative work: is the basis of comparison defensible (tertium comparationis)?
 
-### 4. Literature Positioning
-- Are the key papers cited?
-- Is prior work characterized accurately?
-- Is the contribution clearly differentiated from existing work?
-- Any missing citations that a referee would flag?
+### 4. Literature Positioning & Contribution
+- Are the seminal works in the subfield cited?
+- Is the recent (last 5 years) literature engaged with?
+- Is the contribution clearly differentiated — incremental, corrective, synthetic, or novel?
+- Are obvious objections from named scholars in the field pre-empted?
 
 ### 5. Writing Quality
-- Clarity and concision
-- Academic tone
-- Consistent notation throughout
-- Abstract effectively summarizes the paper
-- Tables and figures are self-contained (clear labels, notes, sources)
+- Clarity, concision, and accessibility to a generalist within the discipline
+- Academic register without unnecessary jargon
+- Consistent terminology (defined on first use; not silently swapped)
+- Abstract accurately summarises the paper's contribution
+- Footnotes used appropriately (substantive vs. citation-only; not a parallel paper)
 
-### 6. Presentation
-- Are tables and figures well-designed?
-- Is notation consistent throughout?
-- Are there any typos, grammatical errors, or formatting issues?
-- Is the paper the right length for the contribution?
+### 6. Suitability for Publication
+- Is the contribution sufficient for the target venue's expected length and prestige?
+- Are there fatal flaws (factual error, missing scholarship, unsupported claims, plagiarism risk) that warrant rejection?
+- If R&R: what concrete revisions would move it to acceptance?
+- Fit with target journal's scope and audience.
 
 ---
 
@@ -157,10 +147,10 @@ This mode is materially different from `--adversarial`: adversarial runs the sam
 ## Major Concerns
 
 ### MC1: [Title]
-- **Dimension:** [Identification / Econometrics / Argument / Literature / Writing / Presentation]
+- **Dimension:** [Thesis / Sources / Method / Literature / Writing / Suitability]
 - **Issue:** [Specific description]
 - **Suggestion:** [How to address it]
-- **Location:** [Section/page/table if applicable]
+- **Location:** [Section/page/footnote if applicable]
 
 [Repeat for each major concern]
 
@@ -190,12 +180,12 @@ These are the tough questions a top referee would likely raise:
 
 | Dimension | Rating (1-5) |
 |-----------|-------------|
-| Argument Structure | [N] |
-| Identification | [N] |
-| Econometrics | [N] |
-| Literature | [N] |
+| Thesis & Argument | [N] |
+| Sources / Authority | [N] |
+| Method | [N] |
+| Literature & Contribution | [N] |
 | Writing | [N] |
-| Presentation | [N] |
+| Suitability | [N] |
 | **Overall** | **[N]** |
 ```
 
@@ -216,14 +206,11 @@ These are the tough questions a top referee would likely raise:
 
 **Only runs if `--adversarial` is in `$ARGUMENTS`.**
 
-Pattern adapted from [`/qa-quarto`](../qa-quarto/SKILL.md), which uses the same loop to iterate on slide quality. Papers get it now because the single-pass review leaves authors doing manual fix-and-resubmit cycles.
-
 ### Flow
 
 ```
 Phase 0: Pre-flight
   │
-  ├─ Verify the manuscript compiles (xelatex / quarto render) if applicable
   ├─ Snapshot the pre-review version: git stash OR copy to a .review-backup/
   │
 Phase 1: Critic audit (round N=1,2,3,...)
@@ -241,9 +228,7 @@ Phase 2: Fixer
   ├─ Present proposed edits to the user grouped by severity (Critical →
   │  Major → Minor). Ask for approval: "apply all", "apply critical+major
   │  only", "review each", or "abort".
-  ├─ Apply approved edits with Edit / Edit tools.
-  ├─ If the manuscript is a compile target (`.tex` / `.qmd`), re-compile
-  │  and verify it still builds.
+  ├─ Apply approved edits with Edit tools.
   │
 Phase 3: Re-audit
   │
@@ -267,7 +252,6 @@ Phase 3: Re-audit
 | Zero Major Concerns, zero fatal Referee Objections | APPROVED — final summary |
 | Max 5 rounds reached | HALTED — list remaining concerns, user decides |
 | User approves zero fixes in a round | HALTED — user signals "I disagree with this review" |
-| Compile fails after applied fixes | ROLLED BACK to pre-round-N snapshot, report compile error, user decides |
 
 ### Final report
 
@@ -301,20 +285,15 @@ After the loop ends, write `quality_reports/paper_review_[sanitized_name]_FINAL.
 ### When NOT to use adversarial mode
 
 - Early exploratory drafts (the loop forces premature polish on ideas still being shaped)
-- Papers you don't yet have compilable source for (can't verify edits)
 - When you'd rather get ONE opinion and decide for yourself (adversarial-mode enforces "critic signed off" semantics — that's sometimes the wrong frame)
 
 ---
 
 ## `--peer [journal]` workflow detail
 
-### Phase 0: Cross-artifact pre-flight (runs BEFORE desk review in --peer mode)
+### Phase 0: Pre-flight
 
-Unless `--no-cross-artifact` is set, auto-invoke `/audit-reproducibility` on the manuscript + its outputs directory *first*. Any reproducibility FAIL becomes desk-reject-worthy evidence the editor can cite. See `.claude/rules/cross-artifact-review.md`.
-
-Reports: `quality_reports/cross_artifact_[paper]/reproducibility.md`.
-
-**Novelty-probe Post-Flight (new in v1.7.0).** The editor's novelty probe uses `WebSearch` to check whether the paper's contribution has been made before. WebSearch results can be hallucinated — fabricated prior work, misattributed findings, wrong years. Before the editor's desk review incorporates novelty-probe claims into its decision, those claims must pass Post-Flight Verification per [`.claude/rules/post-flight-verification.md`](../../rules/post-flight-verification.md):
+**Novelty-probe Post-Flight.** The editor's novelty probe uses `WebSearch` to check whether the paper's contribution has been made before. WebSearch results can be hallucinated — fabricated prior work, misattributed findings, wrong years. Before the editor's desk review incorporates novelty-probe claims into its decision, those claims must pass Post-Flight Verification per [`.claude/rules/post-flight-verification.md`](../../rules/post-flight-verification.md):
 
 1. The editor collects novelty-probe claims (e.g., "Smith 2022 already showed this exact result").
 2. Spawn `claim-verifier` via `Task` with `subagent_type=claim-verifier` and `context=fork`, passing the claims + verification questions + candidate source URLs. Forked fresh context is the CoVe independence trick.
@@ -329,13 +308,11 @@ Opt-out: `--no-novelty-check` already skips the probe entirely. If the probe run
 
 **Manuscript:** [path] — [page count, last modified]
 **Target journal:** [JOURNAL_SHORT] → [full name from `.claude/references/journal-profiles.md`]
-**Journal profile loaded:** [yes/no; resolved from `.claude/references/journal-profiles.md`; key adjustments: e.g., "Identification 35 → 40"]
-**Cross-artifact scripts found:** [list referenced .R / .py / .do files]
-**Reproducibility status:** [PASS / FAIL from Phase 0] — [N of M claims within tolerance]
+**Journal profile loaded:** [yes/no; resolved from `.claude/references/journal-profiles.md`; key adjustments]
 **Round:** [fresh / r2 / r3 / stress]
 ```
 
-If the manuscript path doesn't exist, the target journal isn't in `.claude/references/journal-profiles.md`, or a cross-artifact script is missing, stop and surface the issue before proceeding.
+If the manuscript path doesn't exist or the target journal isn't in `.claude/references/journal-profiles.md`, stop and surface the issue before proceeding.
 
 ### Phase 1: Editor desk review
 
@@ -384,16 +361,11 @@ quality_reports/
     referee_methods.md                   # Phase 2 (parallel)
     editorial_decision.md                # Phase 3
     (R&R rounds: desk_review_r2.md, referee_domain_r2.md, ...)
-  cross_artifact_[sanitized_paper_name]/
-    reproducibility.md                   # Phase 0
-    review_r_*.md                        # Phase 0 (one per referenced script)
 ```
 
 ---
 
-## Field adaptation
+## Journal profiles
 
-The shipped `journal-profiles.md` covers 5 econ journals (AER, QJE, JPE, ECMA, ReStud). For other fields (finance, political science, biology, CS, etc.), copy `templates/journal-profile-template.md` into a new section of `journal-profiles.md` and fill in the schema. See the "Field adaptation" section at the end of `journal-profiles.md` for detailed guidance. The pipeline itself is field-agnostic; only the calibration data changes.
-
-For non-econ paper types in `methods-referee.md`, extend the paper-type list (e.g., biology: `observational / experimental / computational / review`).
+`.claude/references/journal-profiles.md` ships with profiles for several law and humanities journals. Add new ones using `templates/journal-profile-template.md`; the pipeline itself is field-agnostic.
 

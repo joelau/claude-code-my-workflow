@@ -1,6 +1,6 @@
 ---
 paths:
-  - "master_supporting_docs/**"
+  - "papers/**"
 ---
 
 # Robust PDF Processing
@@ -8,8 +8,8 @@ paths:
 ## The Safe Processing Workflow
 
 **Step 1: Receive PDF Upload**
-- User uploads PDF to `master_supporting_docs/supporting_papers/` or `supporting_slides/`
-- Claude DOES NOT attempt to read it directly
+- User uploads PDF to `papers/`
+- Claude DOES NOT attempt to read it directly until checking properties
 
 **Step 2: Check PDF Properties**
 ```bash
@@ -39,8 +39,8 @@ done
 
 **Step 5: Selective Deep Reading**
 - After scanning all chunks, identify the most relevant sections
-- Only read those sections in detail for slide development
-- Skip appendices, references, or less relevant sections unless needed
+- Only read those sections in detail for the review
+- Skip appendices and references unless the review specifically requires them
 
 ## Error Handling Protocol
 
