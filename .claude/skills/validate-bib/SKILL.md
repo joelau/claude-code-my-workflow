@@ -42,6 +42,7 @@ Report saved to `quality_reports/bib_audit_[structural|semantic].md`.
 ### Files scanned
 
 ```
+Manuscript/*.tex
 Slides/*.tex
 Quarto/*.qmd
 guide/*.qmd

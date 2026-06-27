@@ -79,6 +79,19 @@ BEAMER_RUBRIC = {
     }
 }
 
+MANUSCRIPT_RUBRIC = {
+    'critical': {
+        'compilation_failure': {'points': 100, 'auto_fail': True},
+        'undefined_citation': {'points': 15},
+    },
+    'major': {
+        'notation_inconsistency': {'points': 3},
+    },
+    'minor': {
+        'style_inconsistency': {'points': 1},
+    }
+}
+
 THRESHOLDS = {
     'commit': 80,
     'pr': 90,
@@ -550,6 +563,41 @@ class QualityScorer:
         self.score = max(0, self.score)
         return self._generate_report()
 
+    def score_manuscript(self) -> Dict:
+        """Score article-class LaTeX manuscript."""
+        content = self.filepath.read_text(encoding='utf-8')
+
+        # Check for LaTeX syntax issues (without compiling)
+        syntax_issues = IssueDetector.check_latex_syntax(content)
+        if syntax_issues:
+            for issue in syntax_issues:
+                self.issues['critical'].append({
+                    'type': 'compilation_failure',
+                    'description': f'LaTeX syntax issue at line {issue["line"]}',
+                    'details': issue['description'],
+                    'points': 100
+                })
+            self.auto_fail = True
+            self.score = 0
+            return self._generate_report()
+
+        # Check for undefined/broken citations
+        bib_file = self.filepath.parent.parent / 'Bibliography_base.bib'
+        if not bib_file.exists():
+            bib_file = self.filepath.parent / 'Bibliography_base.bib'
+        broken_citations = IssueDetector.check_broken_citations(content, bib_file)
+        for key in broken_citations:
+            self.issues['critical'].append({
+                'type': 'undefined_citation',
+                'description': f'Citation key not in bibliography: {key}',
+                'details': 'Add to Bibliography_base.bib or fix key',
+                'points': 15
+            })
+            self.score -= 15
+
+        self.score = max(0, self.score)
+        return self._generate_report()
+
     def _generate_report(self) -> Dict:
         """Generate quality score report."""
         if self.auto_fail:
@@ -732,7 +780,13 @@ Exit Codes:
             elif filepath.suffix == '.R':
                 report = scorer.score_r_script()
             elif filepath.suffix == '.tex':
-                report = scorer.score_beamer()
+                # Route by document class: article → manuscript, beamer → slides
+                tex_content = filepath.read_text(encoding='utf-8')
+                head = '\n'.join(tex_content.split('\n')[:20])
+                if 'documentclass' in head and 'beamer' not in head.lower():
+                    report = scorer.score_manuscript()
+                else:
+                    report = scorer.score_beamer()
             else:
                 print(f"Error: Unsupported file type: {filepath.suffix}")
                 continue

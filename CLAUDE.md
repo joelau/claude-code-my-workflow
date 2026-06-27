@@ -1,148 +1,146 @@
-# CLAUDE.MD -- Academic Project Development with Claude Code
+# CLAUDE.md
 
-<!-- HOW TO USE: Replace [BRACKETED PLACEHOLDERS] with your project info.
-     Customize Beamer environments and CSS classes for your theme.
-     Keep this file under ~150 lines — Claude loads it every session.
-     See the guide at docs/workflow-guide.html for full documentation. -->
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-**Project:** [YOUR PROJECT NAME]
-**Institution:** [YOUR INSTITUTION]
-**Branch:** main
+
+
+---
+
+## Reading order on session start
+
+1. [MEMORY.md](MEMORY.md) — `[LEARN]` entries from prior sessions (auto-loaded)
+2. Most recent file in [`quality_reports/plans/`](quality_reports/plans/) — active plan, if any
 
 ---
 
 ## Core Principles
 
-- **Plan first** -- enter plan mode before non-trivial tasks; save plans to `quality_reports/plans/`
-- **Verify after** -- compile/render and confirm output at the end of every task
-- **Single source of truth** -- Beamer `.tex` is authoritative; Quarto `.qmd` derives from it
-- **Quality gates** -- nothing ships below 80/100
-- **[LEARN] tags** -- when corrected, save `[LEARN:category] wrong → right` to [MEMORY.md](MEMORY.md)
+- **Plan first** — enter plan mode before non-trivial tasks; save plans to `quality_reports/plans/YYYY-MM-DD_short-description.md`
+- **Verify after** — compile/render and confirm output at the end of every task
+- **Single source of truth**
+  - Paper: `Manuscript/main.tex` → `./scripts/pandoc-manuscript.sh both` → `Manuscript/main.html` + `main.docx`
+  - Slides: Beamer `Slides/*.tex` is authoritative; `Quarto/*.qmd` mirrors derive via `/translate-to-quarto`
+- **Quality gates** — nothing ships below 80/100 (enforced by `/commit`, not by a git hook)
+- **[LEARN] tags** — when corrected, append `[LEARN:category] wrong → right` to [MEMORY.md](MEMORY.md)
 
-Cross-session context lives in [MEMORY.md](MEMORY.md); past plans, specs, and session logs are in [quality_reports/](quality_reports/).
-
----
-
-## Folder Structure
-
-```
-[YOUR-PROJECT]/
-├── CLAUDE.MD                    # This file
-├── .claude/                     # Rules, skills, agents, hooks
-├── Bibliography_base.bib        # Centralized bibliography
-├── Figures/                     # Figures and images
-├── Preambles/header.tex         # LaTeX headers
-├── Slides/                      # Beamer .tex files
-├── Quarto/                      # RevealJS .qmd files + theme
-├── docs/                        # GitHub Pages (auto-generated)
-├── scripts/                     # Utility scripts + R code
-├── quality_reports/             # Plans, session logs, merge reports, decision records
-├── explorations/                # Research sandbox (see rules)
-├── templates/                   # Session log, quality report templates
-└── master_supporting_docs/      # Papers and existing slides
-```
+The manuscript draft currently lives in `master_supporting_docs/drafts/`. Key references (Tappolet, Deonna, Tye, Mitchell, Wringe, Yip) are in `master_supporting_docs/supporting_papers/`. `Manuscript/` and `Slides/` are empty stubs awaiting the first authored file.
 
 ---
 
 ## Commands
 
 ```bash
-# LaTeX (3-pass, XeLaTeX only)
-cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
-BIBINPUTS=..:$BIBINPUTS bibtex file
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
-TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode file.tex
+# Manuscript (3-pass XeLaTeX + bibtex) — invoke via /compile-manuscript
+cd Manuscript && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
+BIBINPUTS=..:$BIBINPUTS bibtex main
+TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
+TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode main.tex
 
-# Deploy Quarto to GitHub Pages
-./scripts/sync_to_docs.sh LectureN
+# Pandoc conversion (HTML + Word) — derives from main.tex
+./scripts/pandoc-manuscript.sh both    # or: html | docx
 
-# Quality score
-python scripts/quality_score.py Quarto/file.qmd
+# Beamer slides (same 3-pass pattern) — invoke via /compile-latex
+cd Slides && TEXINPUTS=../Preambles:$TEXINPUTS xelatex -interaction=nonstopmode <file>.tex
 
-# Palette sync (LaTeX ↔ SCSS)
-./scripts/check-palette-sync.sh
+# Deploy Quarto slides to docs/ for GitHub Pages — invoke via /deploy
+./scripts/sync_to_docs.sh <LectureN>
 
-# Surface-count sync (README ↔ CLAUDE.md ↔ guide ↔ landing page)
-./scripts/check-surface-sync.sh
+# Quality score (0–100; halts /commit if < 80)
+python scripts/quality_score.py <path>
+
+# Environment sanity check
+./scripts/validate-setup.sh
 ```
 
-**Palette contract:** color names in `Preambles/header.tex` must match SCSS variables in `Quarto/theme-template.scss`. See [`Preambles/README.md`](Preambles/README.md).
+LaTeX preambles live in `Preambles/` and must be on `TEXINPUTS` when compiling from `Manuscript/` or `Slides/`. The centralized `Bibliography_base.bib` sits at repo root and must be on `BIBINPUTS`.
 
 ---
 
 ## Quality Thresholds (advisory)
 
-| Score | Checkpoint | Meaning |
-|-------|------|---------|
-| 80 | Commit | Good enough to save |
-| 90 | PR | Ready for deployment |
-| 95 | Excellence | Aspirational |
+| Score | Checkpoint   | Meaning                  |
+|-------|--------------|--------------------------|
+| 80    | Commit       | Good enough to save      |
+| 90    | PR           | Ready for deployment     |
+| 95    | Excellence   | Aspirational             |
 
-Enforced by `/commit` (halts + asks for override); not enforced by a git pre-commit hook.
+`/commit` halts below 80 and asks for an explicit override reason.
+
+---
+
+## Architecture: the contractor / orchestrator pattern
+
+The user describes a task; Claude plans, invokes a **skill**, and the skill internally runs implement → verify → review → fix → re-verify → score (max 5 rounds). This pattern is **not** a runtime — it is implemented inside specific skills. Important consequences:
+
+- Exiting plan mode does not trigger the loop. You must invoke the right skill.
+- `quality_score.py` is enforced only inside `/commit`. A direct `git commit` bypasses it.
+- Cross-artifact review (paper ↔ R scripts) auto-activates inside `/review-paper` when detection signals fire — see [`.claude/rules/cross-artifact-review.md`](.claude/rules/cross-artifact-review.md).
+
+Skills that fully implement the loop: `/commit`, `/qa-quarto`, `/review-paper --adversarial`, `/create-lecture`, `/data-analysis`, `/review-paper --peer`. Full protocol in [`.claude/rules/orchestrator-protocol.md`](.claude/rules/orchestrator-protocol.md).
+
+Specialized agents under `.claude/agents/` each cover one dimension (proofreader, slide-auditor, pedagogy-reviewer, r-reviewer, domain-referee, methods-referee, editor, …). They are invoked by skills, not directly.
 
 ---
 
 ## Skills Quick Reference
 
-| Command | What It Does |
-|---------|-------------|
-| `/compile-latex [file]` | 3-pass XeLaTeX + bibtex |
-| `/deploy [LectureN]` | Render Quarto + sync to docs/ |
-| `/extract-tikz [LectureN]` | TikZ → PDF → SVG |
-| `/new-diagram [snippet] [output.tex]` | Scaffold a TikZ diagram from the gallery with prevention + review |
-| `/proofread [file]` | Grammar/typo/overflow review |
-| `/visual-audit [file]` | Slide layout audit |
-| `/pedagogy-review [file]` | Narrative, notation, pacing review |
-| `/review-r [file]` | R code quality review |
-| `/qa-quarto [LectureN]` | Adversarial Quarto vs Beamer QA |
-| `/slide-excellence [file]` | Combined multi-agent review |
-| `/translate-to-quarto [file]` | Beamer → Quarto translation |
-| `/validate-bib` | Cross-reference citations |
-| `/devils-advocate` | Challenge slide design |
-| `/create-lecture` | Full lecture creation |
-| `/commit [msg]` | Stage, commit, PR, merge |
-| `/lit-review [topic]` | Literature search + synthesis |
-| `/research-ideation [topic]` | Research questions + strategies |
-| `/interview-me [topic]` | Interactive research interview |
-| `/review-paper [file]` | Manuscript review (single-pass / `--adversarial` / `--peer <journal>` simulated pipeline) |
-| `/respond-to-referees [report] [manuscript]` | R&R cross-reference + response draft |
-| `/data-analysis [dataset]` | End-to-end R analysis |
-| `/audit-reproducibility [paper]` | Enforce replication tolerance thresholds on paper ↔ code |
-| `/learn [skill-name]` | Extract discovery into persistent skill |
-| `/context-status` | Show session health + context usage |
-| `/deep-audit` | Repository-wide consistency audit |
-| `/permission-check` | Diagnose permission layers when prompts fire unexpectedly |
-| `/seven-pass-review` | Seven-pass adversarial manuscript review (parallel forked subagents) |
-| `/verify-claims [file]` | Chain-of-Verification fact-check (forked verifier, fresh context) |
-| `/checkpoint [topic]` | Save a structured state snapshot (active plan, decisions, file pointers, next actions) before stopping or handing off |
-| `/preregister [--style osf|aspredicted|aea-rct]` | Draft a preregistration document (OSF / AsPredicted / AEA RCT Registry) from a research spec |
+### Paper writing
+
+| Command                                       | What it does                                                         |
+|-----------------------------------------------|----------------------------------------------------------------------|
+| `/compile-manuscript [file]`                  | 3-pass XeLaTeX + bibtex for article manuscript                       |
+| `/compile-latex [file]`                       | 3-pass XeLaTeX + bibtex for Beamer slides                            |
+| `/proofread [file]`                           | Grammar/typo/overflow review                                         |
+| `/review-paper [file]`                        | Manuscript review — `--adversarial` / `--peer <journal>` / `--stress`|
+| `/seven-pass-review`                          | Seven-pass parallel adversarial review                               |
+| `/respond-to-referees [report] [manuscript]`  | R&R cross-reference + response draft                                 |
+| `/validate-bib`                               | Cross-reference citations (`--semantic` for DOI checks)              |
+| `/verify-claims [file]`                       | Chain-of-Verification fact-check (forked context)                    |
+| `/audit-reproducibility`                      | Verify numeric claims against R/Stata/Python outputs                 |
+
+### Slides
+
+| Command                | What it does                                                |
+|------------------------|-------------------------------------------------------------|
+| `/translate-to-quarto` | Beamer .tex → Quarto .qmd mirror (multi-phase)              |
+| `/qa-quarto`           | Adversarial Quarto-vs-Beamer parity (critic-fixer loop)     |
+| `/slide-excellence`    | Multi-agent fanout: visual + pedagogy + proofread           |
+| `/visual-audit`        | Single-lens layout audit                                    |
+| `/extract-tikz`        | TikZ → standalone PDFs → SVGs (0-indexed)                   |
+
+### Research
+
+| Command                          | What it does                              |
+|----------------------------------|-------------------------------------------|
+| `/lit-review [topic]`            | Literature search + synthesis             |
+| `/research-ideation [topic]`     | RQ + hypotheses + empirical strategies    |
+| `/interview-me [topic]`          | Multi-turn interview → structured spec    |
+
+### Infrastructure
+
+| Command             | What it does                                         |
+|---------------------|------------------------------------------------------|
+| `/commit [msg]`     | Stage → commit → PR → merge (halts < 80/100)         |
+| `/deploy [LectureN]`| Render Quarto + sync to `docs/`                      |
+| `/context-status`   | Session health + context usage                       |
 
 ---
 
-<!-- CUSTOMIZE: Replace placeholder rows ([your-env], [.your-class]) with your own.
-     Delete the rows marked "(example — delete)" once you've added yours. -->
+## Two-tier memory
 
-## Beamer Custom Environments
+- [MEMORY.md](MEMORY.md) (committed, ≤200 lines) — generic learnings that help any forker
+- `.claude/state/personal-memory.md` (gitignored) — machine-specific paths, tool versions, personal preferences
 
-| Environment | Effect | Use Case |
-| --- | --- | --- |
-| `[your-env]` | [Description] | [When to use] |
-| `keybox` | Gold background box | Key points *(example — delete)* |
-| `definitionbox[Title]` | Blue-bordered titled box | Formal definitions *(example — delete)* |
-
-## Quarto CSS Classes
-
-| Class | Effect | Use Case |
-| --- | --- | --- |
-| `[.your-class]` | [Description] | [When to use] |
-| `.smaller` | 85% font | Dense content *(example — delete)* |
-| `.positive` | Green bold | Good annotations *(example — delete)* |
+Rule of thumb: "Would a biology PhD student forking this repo benefit?" Yes → MEMORY.md. No → personal-memory.md.
 
 ---
 
-## Current Project State
+## Folder map (only what isn't self-evident)
 
-| Lecture | Beamer | Quarto | Key Content |
-| --- | --- | --- | --- |
-| HelloWorld *(sample — delete when ready)* | `HelloWorld.tex` | `HelloWorld.qmd` | Minimal deck to verify setup |
-| 1: [Topic] | `Lecture01_Topic.tex` | `Lecture1_Topic.qmd` | [Brief description] |
+- `Preambles/` — `header.tex` (slides), `manuscript-preamble.tex` (paper); both expected on `TEXINPUTS`
+- `master_supporting_docs/` — source PDFs of cited papers and the current paper draft
+- `quality_reports/{plans,specs,session_logs,merges,peer_review_OJLS,…}/` — durable artifacts that survive context compression
+- `explorations/` — research sandbox (see rules; not for production work)
+- `docs/` — GitHub Pages output, auto-generated by `/deploy`; do not hand-edit
+- `templates/` — session log + requirements spec templates
+- `.claude/{skills,agents,rules,hooks,references}/` — the orchestration machinery

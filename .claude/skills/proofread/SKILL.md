@@ -1,6 +1,6 @@
 ---
 name: proofread
-description: Read-only proofreading pass over lecture `.tex` or `.qmd` files. Checks grammar, typos, overflow, terminology consistency, and academic writing quality; produces a report without editing. Use when user says "proofread", "check for typos", "look for grammar issues", "copy-edit this", "any writing errors?", or before a lecture release.
+description: Read-only proofreading pass over `.tex` or `.qmd` files (manuscripts and lectures). Checks grammar, typos, overflow, terminology consistency, and academic writing quality; produces a report without editing. Use when user says "proofread", "check for typos", "look for grammar issues", "copy-edit this", "any writing errors?", or before a release.
 argument-hint: "[filename or 'all']"
 allowed-tools: ["Read", "Grep", "Glob", "Write", "Task"]
 ---
@@ -13,7 +13,7 @@ Run the mandatory proofreading protocol on lecture files. This produces a report
 
 1. **Identify files to review:**
    - If `$ARGUMENTS` is a specific filename: review that file only
-   - If `$ARGUMENTS` is "all": review all lecture files in `Slides/` and `Quarto/`
+   - If `$ARGUMENTS` is "all": review all files in `Manuscript/`, `Slides/`, and `Quarto/`
 
 2. **For each file, launch the proofreader agent** that checks for:
 
